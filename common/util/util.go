@@ -7,8 +7,8 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
+	// _ "github.com/spf13/viper/remote"
 )
-
 
 func BindFromJSON(dest any, filename, path string) error {
 	v := viper.New()
@@ -45,7 +45,7 @@ func SetEnvFromConsulKV(v *viper.Viper) error {
 	for key, value := range env {
 		var (
 			valOf = reflect.ValueOf(value)
-			val string
+			val   string
 		)
 
 		switch valOf.Kind() {
@@ -64,9 +64,9 @@ func SetEnvFromConsulKV(v *viper.Viper) error {
 		default:
 			panic("unsupported value type")
 		}
-		
+
 		err := os.Setenv(key, val)
-	
+
 		if err != nil {
 			logrus.Errorf("failed to set env variable %s: %v", key, err)
 			return err

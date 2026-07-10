@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/go-playground/validator"
+	"github.com/sirupsen/logrus"
 )
 
 type ValidateResponse struct {
@@ -18,7 +19,7 @@ var ErrValidator = map[string]string{}
 func ErrValidationResponse(err error) (validationResponse []ValidateResponse) {
 	var fieldErrors validator.ValidationErrors
 
-	if errors.As(err, &fieldErrors) {	
+	if errors.As(err, &fieldErrors) {
 		for _, err := range fieldErrors {
 			switch err.Tag() {
 			case "required":
@@ -32,7 +33,7 @@ func ErrValidationResponse(err error) (validationResponse []ValidateResponse) {
 					Message: fmt.Sprintf("Field %s must be a valid email address", err.Field()),
 				})
 			default:
-				errValidator, ok := ErrValidator[err.Field()]
+				errValidator, ok := ErrValidator[err.Field()] // err.Tag()
 				if ok {
 					count := strings.Count(errValidator, "%s")
 
@@ -59,4 +60,10 @@ func ErrValidationResponse(err error) (validationResponse []ValidateResponse) {
 	}
 
 	return validationResponse
+}
+
+// Wrapping error
+func WrapError(err error) error {
+	logrus.Errorf("error: %v", err)
+	return err
 }

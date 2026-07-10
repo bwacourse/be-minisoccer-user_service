@@ -36,8 +36,8 @@ func (u *UserController) GetUserByUUID(ctx *gin.Context) {
 	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code: http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
@@ -45,7 +45,7 @@ func (u *UserController) GetUserByUUID(ctx *gin.Context) {
 	response.HttpResponse(response.ParamHTTPResponse{
 		Code: http.StatusOK,
 		Data: user,
-		Gin: ctx,
+		Gin:  ctx,
 	})
 }
 
@@ -56,8 +56,8 @@ func (u *UserController) GetUserLogin(ctx *gin.Context) {
 	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code: http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
@@ -65,7 +65,7 @@ func (u *UserController) GetUserLogin(ctx *gin.Context) {
 	response.HttpResponse(response.ParamHTTPResponse{
 		Code: http.StatusOK,
 		Data: user,
-		Gin: ctx,
+		Gin:  ctx,
 	})
 }
 
@@ -73,12 +73,12 @@ func (u *UserController) GetUserLogin(ctx *gin.Context) {
 func (u *UserController) Login(ctx *gin.Context) {
 	request := &dto.LoginRequest{}
 
-	err := ctx.ShouldBindJSON(request);
-	if  err != nil {
+	err := ctx.ShouldBindJSON(request)
+	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
-			Code:    http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Code: http.StatusBadRequest,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
@@ -94,9 +94,9 @@ func (u *UserController) Login(ctx *gin.Context) {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code:    http.StatusUnprocessableEntity,
 			Message: &errMessage,
-			Data: errResponse,
-			Err: err,
-			Gin: ctx,
+			Data:    errResponse,
+			Err:     err,
+			Gin:     ctx,
 		})
 		return
 	}
@@ -106,17 +106,17 @@ func (u *UserController) Login(ctx *gin.Context) {
 	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code: http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
 
 	response.HttpResponse(response.ParamHTTPResponse{
-		Code: http.StatusOK,
-		Data: user.User,
+		Code:  http.StatusOK,
+		Data:  user.User,
 		Token: &user.Token,
-		Gin: ctx,
+		Gin:   ctx,
 	})
 }
 
@@ -124,12 +124,12 @@ func (u *UserController) Login(ctx *gin.Context) {
 func (u *UserController) Register(ctx *gin.Context) {
 	request := &dto.RegisterRequest{}
 
-	err := ctx.ShouldBindJSON(request);
-	if  err != nil {
+	err := ctx.ShouldBindJSON(request)
+	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
-			Code:    http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Code: http.StatusBadRequest,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
@@ -145,9 +145,9 @@ func (u *UserController) Register(ctx *gin.Context) {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code:    http.StatusUnprocessableEntity,
 			Message: &errMessage,
-			Data: errResponse,
-			Err: err,
-			Gin: ctx,
+			Data:    errResponse,
+			Err:     err,
+			Gin:     ctx,
 		})
 		return
 	}
@@ -157,16 +157,17 @@ func (u *UserController) Register(ctx *gin.Context) {
 	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code: http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Err:  err,
+			Gin:  ctx,
 		})
+
 		return
 	}
 
 	response.HttpResponse(response.ParamHTTPResponse{
 		Code: http.StatusOK,
 		Data: user.User,
-		Gin: ctx,
+		Gin:  ctx,
 	})
 }
 
@@ -175,12 +176,12 @@ func (u *UserController) Update(ctx *gin.Context) {
 	request := &dto.UpdateRequest{}
 	uuid := ctx.Param("uuid")
 
-	err := ctx.ShouldBindJSON(request);
-	if  err != nil {
+	err := ctx.ShouldBindJSON(request)
+	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code: http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
@@ -196,9 +197,9 @@ func (u *UserController) Update(ctx *gin.Context) {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code:    http.StatusUnprocessableEntity,
 			Message: &errMessage,
-			Data: errResponse,
-			Err: err,
-			Gin: ctx,
+			Data:    errResponse,
+			Err:     err,
+			Gin:     ctx,
 		})
 		return
 	}
@@ -208,8 +209,8 @@ func (u *UserController) Update(ctx *gin.Context) {
 	if err != nil {
 		response.HttpResponse(response.ParamHTTPResponse{
 			Code: http.StatusBadRequest,
-			Err: err,
-			Gin: ctx,
+			Err:  err,
+			Gin:  ctx,
 		})
 		return
 	}
@@ -217,6 +218,6 @@ func (u *UserController) Update(ctx *gin.Context) {
 	response.HttpResponse(response.ParamHTTPResponse{
 		Code: http.StatusOK,
 		Data: user,
-		Gin: ctx,
+		Gin:  ctx,
 	})
 }

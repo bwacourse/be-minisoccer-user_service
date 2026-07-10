@@ -25,7 +25,7 @@ func NewRouteRegistry(controller controllers.IControllerRegistry, group *gin.Rou
 
 // Serve implements IRouteRegistry.
 func (r *Registry) Serve() {
-	r.userRoute().Run()			
+	r.userRoute().Run()
 }
 
 func (r *Registry) userRoute() routes.IUserRoute {

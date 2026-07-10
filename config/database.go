@@ -9,13 +9,13 @@ import (
 	"gorm.io/gorm"
 )
 
-func InitDatabase()(*gorm.DB, error) {
+func InitDatabase() (*gorm.DB, error) {
 	// Initialize your database connection here
 	config := Config
 
 	encodedPassword := url.QueryEscape(config.Database.Password)
 
-	url := fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=disable",
+	url := fmt.Sprintf("postgresql://%s:%s@%s:%d/%s?sslmode=disable",
 		config.Database.Username,
 		encodedPassword,
 		config.Database.Host,

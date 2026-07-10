@@ -15,13 +15,13 @@ func RunUserSeeder(db *gorm.DB) {
 
 	// Create default users
 	user := models.User{
-		UUID:    uuid.New(),
-		Name:	 "Administrator",
-		Username: "admin",
-		Password: string(password),
-		Email:    "admin@example.com",
+		UUID:        uuid.New(),
+		Name:        "Administrator",
+		Username:    "admin",
+		Password:    string(password),
+		Email:       "admin@example.com",
 		PhoneNumber: "085762168572",
-		RoleID:   constants.Admin,
+		RoleID:      constants.Admin,
 	}
 
 	err := db.FirstOrCreate(&user, models.User{Username: user.Username}).Error

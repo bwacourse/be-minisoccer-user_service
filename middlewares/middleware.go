@@ -23,17 +23,18 @@ import (
 func HandlePanic() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
-			if err := recover(); err != nil {
-				logrus.Errorf("panic recovered: %v", err)
+			if r := recover(); r != nil {
+				logrus.Errorf("Recovered from panic:: %v", r)
 
 				c.JSON(http.StatusInternalServerError, response.Response{
-					Status: constants.Error,
+					Status:  constants.Error,
 					Message: errConstant.ErrInternalServerError.Error(),
 				})
 
 				c.Abort()
 			}
 		}()
+
 		c.Next()
 	}
 }
@@ -42,7 +43,7 @@ func RateLimiter(lmt *limiter.Limiter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Implement rate limiting logic here
 		err := tollbooth.LimitByRequest(lmt, c.Writer, c.Request)
-		
+
 		if err != nil {
 			c.JSON(http.StatusTooManyRequests, response.Response{
 				Status:  constants.Error,
@@ -85,12 +86,12 @@ func validateAPIKey(c *gin.Context) error {
 
 	hash.Write([]byte(validateKey))
 	resultHash := hex.EncodeToString(hash.Sum(nil))
-	
+
 	// Validate the API key (this is just a placeholder, implement your own logic)
 	if apiKey != resultHash {
 		return errConstant.ErrUnauthorized
 	}
-	
+
 	return nil
 }
 
@@ -135,7 +136,7 @@ func Authenticate() gin.HandlerFunc {
 		var err error
 
 		token := c.GetHeader(constants.Authorization)
-		
+
 		if token == "" {
 			responseUnauthorized(c, errConstant.ErrUnauthorized.Error())
 			return
@@ -145,11 +146,11 @@ func Authenticate() gin.HandlerFunc {
 
 		if err != nil {
 			responseUnauthorized(c, err.Error())
-			return 
+			return
 		}
 
 		err = validateAPIKey(c)
-		
+
 		if err != nil {
 			responseUnauthorized(c, err.Error())
 			return

@@ -57,20 +57,32 @@ var command = &cobra.Command{
 		router.Use(middlewares.HandlePanic())
 		router.NoRoute(func(c *gin.Context) {
 			c.JSON(http.StatusNotFound, response.Response{
-				Status: constants.Error,
+				Status:  constants.Error,
 				Message: fmt.Sprintf("Path %s", http.StatusText(http.StatusNotFound)),
 			})
 		})
 
 		router.GET("/", func(c *gin.Context) {
 			c.JSON(http.StatusOK, response.Response{
-				Status: constants.Success,
+				Status:  constants.Success,
 				Message: "Welcome to User Service",
 			})
 		})
 
+		router.Use(func(c *gin.Context) {
+			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH")
+			c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, x-service-name, x-api-key, x-request-at")
+
+			if c.Request.Method == "OPTIONS" {
+				c.AbortWithStatus(204)
+				return
+			}
+			c.Next()
+		})
+
 		lmt := tollbooth.NewLimiter(config.Config.RateLimiterMaxRequest, &limiter.ExpirableOptions{
-			DefaultExpirationTTL: time.Duration(config.Config.RateLimiterTimeSecond) * time.Minute,
+			DefaultExpirationTTL: time.Duration(config.Config.RateLimiterTimeSecond) * time.Second,
 		})
 
 		router.Use(middlewares.RateLimiter(lmt))
@@ -93,4 +105,3 @@ func Run() {
 		panic(err)
 	}
 }
-

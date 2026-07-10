@@ -10,11 +10,11 @@ import (
 func RunRoleSeeder(db *gorm.DB) {
 	// Create default roles
 	roles := []models.Role{
-		{ 
-			Code: "ADMIN", Name: "Administrator", 
+		{
+			Code: "ADMIN", Name: "Administrator",
 		},
-		{ 
-			Code: "CUSTOMER", Name: "Customer" },
+		{
+			Code: "CUSTOMER", Name: "Customer"},
 	}
 
 	for _, role := range roles {

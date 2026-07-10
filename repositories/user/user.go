@@ -20,13 +20,13 @@ type UserRepository struct {
 func (u *UserRepository) FindByEmail(ctx context.Context, email string) (*models.User, error) {
 	var user models.User
 
-	err := u.db.WithContext(ctx).Preload("Role").Where("email = ?", email).First(&user).Error;
-	
+	err := u.db.WithContext(ctx).Preload("Role").Where("email = ?", email).First(&user).Error
+
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, errConstant.ErrUserNotFound
 		}
-		
+
 		return nil, errWrap.WrapError(errConstant.ErrSQLError)
 	}
 
@@ -37,8 +37,8 @@ func (u *UserRepository) FindByEmail(ctx context.Context, email string) (*models
 func (u *UserRepository) FindByUUID(ctx context.Context, uuid string) (*models.User, error) {
 	var user models.User
 
-	err := u.db.WithContext(ctx).Preload("Role").Where("uuid = ?", uuid).First(&user).Error;
-	
+	err := u.db.WithContext(ctx).Preload("Role").Where("uuid = ?", uuid).First(&user).Error
+
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, errConstant.ErrUserNotFound
@@ -47,14 +47,15 @@ func (u *UserRepository) FindByUUID(ctx context.Context, uuid string) (*models.U
 		return nil, errWrap.WrapError(errConstant.ErrSQLError)
 	}
 
-	return &user, nil}
+	return &user, nil
+}
 
 // FindByUsername implements IUserRepository.
 func (u *UserRepository) FindByUsername(ctx context.Context, username string) (*models.User, error) {
 	var user models.User
 
-	err := u.db.WithContext(ctx).Preload("Role").Where("username = ?", username).First(&user).Error;
-	
+	err := u.db.WithContext(ctx).Preload("Role").Where("username = ?", username).First(&user).Error
+
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, errConstant.ErrUserNotFound
@@ -69,17 +70,17 @@ func (u *UserRepository) FindByUsername(ctx context.Context, username string) (*
 // Register implements IUserRepository.
 func (u *UserRepository) Register(ctx context.Context, req *dto.RegisterRequest) (*models.User, error) {
 	user := models.User{
-		UUID:    uuid.New(),
-		Name:   req.Name,
-		Username: req.Username,
-		Password: req.Password,
+		UUID:        uuid.New(),
+		Name:        req.Name,
+		Username:    req.Username,
+		Password:    req.Password,
 		PhoneNumber: req.PhoneNumber,
-		Email:    req.Email,
-		RoleID:  req.RoleID,
+		Email:       req.Email,
+		RoleID:      req.RoleID,
 	}
 
-	err := u.db.WithContext(ctx).Create(&user).Error;
-	if  err != nil {
+	err := u.db.WithContext(ctx).Create(&user).Error
+	if err != nil {
 		return nil, errWrap.WrapError(errConstant.ErrSQLError)
 	}
 
@@ -89,16 +90,16 @@ func (u *UserRepository) Register(ctx context.Context, req *dto.RegisterRequest)
 // Update implements IUserRepository.
 func (u *UserRepository) Update(ctx context.Context, req *dto.UpdateRequest, uuid string) (*models.User, error) {
 	user := models.User{
-		Name:   req.Name,
-		Username: req.Username,
-		Password: req.Password,
+		Name:        req.Name,
+		Username:    req.Username,
+		Password:    *req.Password,
 		PhoneNumber: req.PhoneNumber,
-		Email: req.Email,
+		Email:       req.Email,
 	}
 
-	err := u.db.WithContext(ctx).Where("uuid = ?", uuid).Updates(&user).Error;
+	err := u.db.WithContext(ctx).Where("uuid = ?", uuid).Updates(&user).Error
 
-	if  err != nil {
+	if err != nil {
 		return nil, errWrap.WrapError(errConstant.ErrSQLError)
 	}
 

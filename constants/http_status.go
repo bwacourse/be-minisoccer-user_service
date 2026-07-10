@@ -4,5 +4,3 @@ const (
 	Success = "success"
 	Error   = "error"
 )
-
-

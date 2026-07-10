@@ -21,23 +21,23 @@ type UserService struct {
 
 type Claims struct {
 	User *dto.UserResponse
-	jwt.RegisteredClaims	
+	jwt.RegisteredClaims
 }
 
 // GetUserLogin implements IUserService.
 func (u *UserService) GetUserLogin(ctx context.Context) (*dto.UserResponse, error) {
 	var (
 		userLogin = ctx.Value(constants.UserLogin).(*dto.UserResponse)
-		data dto.UserResponse
+		data      dto.UserResponse
 	)
-	
+
 	data = dto.UserResponse{
-		UUID: userLogin.UUID,
-		Name: userLogin.Name,
-		Username: userLogin.Username,
+		UUID:        userLogin.UUID,
+		Name:        userLogin.Name,
+		Username:    userLogin.Username,
 		PhoneNumber: userLogin.PhoneNumber,
-		Email: userLogin.Email,
-		Role: userLogin.Role,
+		Email:       userLogin.Email,
+		Role:        userLogin.Role,
 	}
 
 	return &data, nil
@@ -46,16 +46,16 @@ func (u *UserService) GetUserLogin(ctx context.Context) (*dto.UserResponse, erro
 // GetUserByUUID implements IUserService.
 func (u *UserService) GetUserByUUID(ctx context.Context, uuid string) (*dto.UserResponse, error) {
 	user, err := u.repository.GetUser().FindByUUID(ctx, uuid)
-	
+
 	if err != nil {
 		return nil, err
 	}
 
 	data := dto.UserResponse{
-		UUID:      user.UUID,
-		Name:      user.Name,
-		Username:  user.Username,
-		Email:     user.Email,
+		UUID:        user.UUID,
+		Name:        user.Name,
+		Username:    user.Username,
+		Email:       user.Email,
 		PhoneNumber: user.PhoneNumber,
 	}
 
@@ -65,7 +65,7 @@ func (u *UserService) GetUserByUUID(ctx context.Context, uuid string) (*dto.User
 // Login implements IUserService.
 func (u *UserService) Login(ctx context.Context, req *dto.LoginRequest) (*dto.LoginResponse, error) {
 	user, err := u.repository.GetUser().FindByUsername(context.Background(), req.Username)
-	
+
 	if err != nil {
 		return nil, err
 	}
@@ -77,14 +77,13 @@ func (u *UserService) Login(ctx context.Context, req *dto.LoginRequest) (*dto.Lo
 
 	expirationTime := time.Now().Add(time.Duration(config.Config.JwtExpirationTime) * time.Minute).Unix()
 
-	
 	data := &dto.UserResponse{
-		UUID: user.UUID,
-		Name: user.Name,
-		Username: user.Username,
+		UUID:        user.UUID,
+		Name:        user.Name,
+		Username:    user.Username,
 		PhoneNumber: user.PhoneNumber,
-		Email: user.Email,
-		Role: strings.ToLower(user.Role.Code),
+		Email:       user.Email,
+		Role:        strings.ToLower(user.Role.Code),
 	}
 
 	claims := &Claims{
@@ -97,13 +96,13 @@ func (u *UserService) Login(ctx context.Context, req *dto.LoginRequest) (*dto.Lo
 	// Generate the token
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(config.Config.JwtSecretKey))
-	
+
 	if err != nil {
 		return nil, err
 	}
 
 	response := &dto.LoginResponse{
-		User: *data,
+		User:  *data,
 		Token: tokenString,
 	}
 
@@ -131,11 +130,12 @@ func (u *UserService) Register(ctx context.Context, req *dto.RegisterRequest) (*
 	}
 
 	user, err := u.repository.GetUser().Register(ctx, &dto.RegisterRequest{
-		Name:		req.Name,
-		Username: 	req.Username,
-		Password:   string(hashPassword),
-		Email:    	req.Email,
-		RoleID:  	constants.Customer,
+		Name:        req.Name,
+		Username:    req.Username,
+		Password:    string(hashPassword),
+		PhoneNumber: req.PhoneNumber,
+		Email:       req.Email,
+		RoleID:      constants.Customer,
 	})
 
 	if err != nil {
@@ -144,11 +144,11 @@ func (u *UserService) Register(ctx context.Context, req *dto.RegisterRequest) (*
 
 	response := &dto.RegisterResponse{
 		User: dto.UserResponse{
-			UUID:      user.UUID,
-			Name:      user.Name,
-			Username:  user.Username,
-			Email:     user.Email,
-			PhoneNumber:    user.PhoneNumber,
+			UUID:        user.UUID,
+			Name:        user.Name,
+			Username:    user.Username,
+			Email:       user.Email,
+			PhoneNumber: user.PhoneNumber,
 		},
 	}
 
@@ -158,16 +158,16 @@ func (u *UserService) Register(ctx context.Context, req *dto.RegisterRequest) (*
 // Update implements IUserService.
 func (u *UserService) Update(ctx context.Context, req *dto.UpdateRequest, uuid string) (*dto.UserResponse, error) {
 	var (
-		password string
+		password                  string
 		checkUsername, checkEmail *models.User
-		hashPassword []byte
-		user, userResult *models.User
-		err error
-		data dto.UserResponse
+		hashPassword              []byte
+		user, userResult          *models.User
+		err                       error
+		data                      dto.UserResponse
 	)
 
 	user, err = u.repository.GetUser().FindByUUID(ctx, uuid)
-	
+
 	if err != nil {
 		return nil, err
 	}
@@ -184,7 +184,7 @@ func (u *UserService) Update(ctx context.Context, req *dto.UpdateRequest, uuid s
 		if checkUsername != nil {
 			return nil, errConstant.ErrUsernameExist
 		}
-		
+
 		return nil, errConstant.ErrUsernameExist
 	}
 
@@ -200,10 +200,11 @@ func (u *UserService) Update(ctx context.Context, req *dto.UpdateRequest, uuid s
 		if checkEmail != nil {
 			return nil, errConstant.ErrEmailExist
 		}
-		
+
 		return nil, errConstant.ErrEmailExist
 	}
 
+	// Check lagi disini
 	if req.Password != nil {
 		if *req.Password != *req.ConfirmPassword {
 			return nil, errConstant.ErrPasswordDoesNotMatch
@@ -219,10 +220,10 @@ func (u *UserService) Update(ctx context.Context, req *dto.UpdateRequest, uuid s
 	}
 
 	userResult, err = u.repository.GetUser().Update(ctx, &dto.UpdateRequest{
-		Name:      req.Name,
-		Username:  req.Username,
-		Password:  &password,
-		Email:     req.Email,
+		Name:        req.Name,
+		Username:    req.Username,
+		Password:    &password,
+		Email:       req.Email,
 		PhoneNumber: req.PhoneNumber,
 	}, uuid)
 
@@ -231,33 +232,33 @@ func (u *UserService) Update(ctx context.Context, req *dto.UpdateRequest, uuid s
 	}
 
 	data = dto.UserResponse{
-		UUID:      userResult.UUID,
-		Name:      userResult.Name,
-		Username:  userResult.Username,
-		PhoneNumber:    userResult.PhoneNumber,
-		Email:     userResult.Email,
+		UUID:        userResult.UUID,
+		Name:        userResult.Name,
+		Username:    userResult.Username,
+		PhoneNumber: userResult.PhoneNumber,
+		Email:       userResult.Email,
 	}
 
-	return &data, nil	
+	return &data, nil
 }
 
-func (u *UserService) isUsernameExist(ctx context.Context, username string) (bool) {
+func (u *UserService) isUsernameExist(ctx context.Context, username string) bool {
 	user, err := u.repository.GetUser().FindByUsername(ctx, username)
-	
+
 	if err != nil {
 		return false
 	}
-	
+
 	return user != nil
 }
 
-func (u *UserService) isEmailExist(ctx context.Context, email string) (bool) {
+func (u *UserService) isEmailExist(ctx context.Context, email string) bool {
 	user, err := u.repository.GetUser().FindByEmail(ctx, email)
-	
+
 	if err != nil {
 		return false
 	}
-	
+
 	return user != nil
 }
 
