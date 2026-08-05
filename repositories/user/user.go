@@ -88,8 +88,9 @@ func (u *UserRepository) Register(ctx context.Context, req *dto.RegisterRequest)
 }
 
 // Update implements IUserRepository.
-func (u *UserRepository) Update(ctx context.Context, req *dto.UpdateRequest, uuid string) (*models.User, error) {
+func (u *UserRepository) Update(ctx context.Context, req *dto.UpdateRequest, uuidParam string) (*models.User, error) {
 	user := models.User{
+		UUID:        uuid.Must(uuid.Parse(uuidParam)),
 		Name:        req.Name,
 		Username:    req.Username,
 		Password:    *req.Password,
@@ -97,7 +98,7 @@ func (u *UserRepository) Update(ctx context.Context, req *dto.UpdateRequest, uui
 		Email:       req.Email,
 	}
 
-	err := u.db.WithContext(ctx).Where("uuid = ?", uuid).Updates(&user).Error
+	err := u.db.WithContext(ctx).Where("uuid = ?", uuidParam).Updates(&user).Error
 
 	if err != nil {
 		return nil, errWrap.WrapError(errConstant.ErrSQLError)

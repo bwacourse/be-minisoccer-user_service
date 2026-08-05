@@ -149,12 +149,7 @@ func Authenticate() gin.HandlerFunc {
 			return
 		}
 
-		err = validateAPIKey(c)
-
-		if err != nil {
-			responseUnauthorized(c, err.Error())
-			return
-		}
+		// err = validateAPIKey(c)
 
 		c.Next()
 	}

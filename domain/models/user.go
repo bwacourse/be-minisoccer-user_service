@@ -8,7 +8,7 @@ import (
 
 type User struct {
 	ID          uint      `gorm:"primaryKey;autoIncrement"`
-	UUID        uuid.UUID `gorm:"type:uuid;default:uuid_generate_v4();not null"`
+	UUID        uuid.UUID `gorm:"type:uuid;not null"`
 	Name        string    `gorm:"type:varchar(100);not null"`
 	Username    string    `gorm:"type:varchar(50);not null"`
 	Password    string    `gorm:"type:varchar(255);not null"`
@@ -16,8 +16,8 @@ type User struct {
 	Email       string    `gorm:"type:varchar(100);uniqueIndex;not null"`
 	RoleID      uint      `gorm:"type:uint;not null"`
 
-	CreatedAt *time.Time `gorm:"autoCreateTime"`
-	UpdatedAt *time.Time `gorm:"autoUpdateTime"`
+	CreatedAt *time.Time
+	UpdatedAt *time.Time
 
-	Role Role `gorm:"foreignKey:RoleID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+	Role Role `gorm:"foreignKey:role_id;references:id;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 }
